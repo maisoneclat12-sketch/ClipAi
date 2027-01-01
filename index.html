@@ -70,20 +70,42 @@ async function crear(){
     return;
   }
 
-  resultado.textContent = 'Guardando proyecto...';
+  if(archivo.size > 50 * 1024 * 1024){
+    resultado.textContent = 'El vídeo supera el límite de 50 MB.';
+    return;
+  }
 
-  const { data, error } = await supabaseClient
+  resultado.textContent = 'Subiendo vídeo...';
+
+  const ruta = crypto.randomUUID() + '-' + archivo.name;
+
+  const { data: subida, error: errorSubida } = await supabaseClient
+    .storage
+    .from('videos')
+    .upload(ruta, archivo);
+
+  if(errorSubida){
+    resultado.textContent = 'Error al subir el vídeo: ' + errorSubida.message;
+    return;
+  }
+
+  resultado.textContent = 'Vídeo subido. Guardando proyecto...';
+
+  const { error } = await supabaseClient
     .from('proyecto')
     .insert([{
       video_name: archivo.name,
+      video_url: subida.path,
       status: 'pending'
     }]);
 
   if(error){
-    resultado.textContent = 'Error al guardar: ' + error.message;
+    resultado.textContent = 'Vídeo subido, pero error al guardar: ' + error.message;
     return;
   }
 
+  resultado.textContent = '¡Vídeo subido y proyecto guardado en ClipAI!';
+}
   resultado.textContent = '¡Proyecto guardado correctamente en ClipAI!';
 }
 </script>
