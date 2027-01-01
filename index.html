@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -27,10 +28,12 @@ footer{text-align:center;padding:35px;color:#777}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">Clip<span>AI</span></div>
 <span class="tag">AI STUDIO</span>
 </header>
+
 <main>
 <span class="tag">✦ Tu editor inteligente</span>
 <h1>De vídeos largos a <span>clips increíbles.</span></h1>
@@ -39,31 +42,38 @@ footer{text-align:center;padding:35px;color:#777}
 <div class="panel">
 <h2>Crear nuevo proyecto</h2>
 <p>Selecciona un vídeo para comenzar.</p>
+
 <div class="upload">
 <div>🎬</div>
 <h3>Sube tu vídeo</h3>
 <p>Elige un archivo de tu iPhone.</p>
 <input id="video" type="file" accept="video/*">
 </div>
+
 <h3>Publicar en</h3>
 <label><input type="checkbox" checked> TikTok</label>
 <label><input type="checkbox" checked> Instagram Reels</label>
 <label><input type="checkbox" checked> YouTube Shorts</label>
+
 <h3>Número de clips</h3>
 <select id="clips">
 <option value="3">3 clips</option>
 <option value="5">5 clips</option>
 <option value="10">10 clips</option>
 </select>
-<button onclick="crear()">Preparar proyecto ✨</button>
+
+<button id="crearBtn" onclick="crear()">Preparar proyecto ✨</button>
 <p id="resultado"></p>
 </div>
 </main>
+
 <footer>ClipAI © 2027 · Inteligencia artificial para creadores</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const SUPABASE_URL = "https://itturpjhwmenkzikcqnz.supabase.co";
+
 const SUPABASE_KEY = "itturpjhwmenkzikcqnz";
 
 const supabaseClient = window.supabase.createClient(
@@ -74,6 +84,7 @@ const supabaseClient = window.supabase.createClient(
 async function crear(){
   const archivo = document.getElementById('video').files[0];
   const resultado = document.getElementById('resultado');
+  const boton = document.getElementById('crearBtn');
 
   if(!archivo){
     resultado.textContent = 'Primero selecciona un vídeo.';
@@ -85,143 +96,50 @@ async function crear(){
     return;
   }
 
-  resultado.textContent = 'Subiendo vídeo...';
+  const clipsElegidos = Number(
+    document.getElementById('clips').value
+  );
 
-  const ruta = crypto.randomUUID() + '-' + archivo.name;
+  boton.disabled = true;
+  resultado.textContent = 'Clips seleccionados: ' + clipsElegidos + '. Subiendo vídeo...';
 
-  const { data: subida, error: errorSubida } = await supabaseClient
-    .storage.from('videos')
-    .upload(ruta, archivo);
+  try {
+    const ruta = crypto.randomUUID() + '-' + archivo.name;
 
-  if(errorSubida){
-    resultado.textContent = 'Error al subir: ' + errorSubida.message;
-    return;
+    const { data: subida, error: errorSubida } = await supabaseClient
+      .storage
+      .from('videos')
+      .upload(ruta, archivo);
+
+    if(errorSubida){
+      throw errorSubida;
+    }
+
+    resultado.textContent = 'Vídeo subido. Guardando proyecto...';
+
+    const { error } = await supabaseClient
+      .from('proyecto')
+      .insert([{
+        video_name: archivo.name,
+        video_url: subida.path,
+        status: 'pending',
+        clips_count: clipsElegidos
+      }]);
+
+    if(error){
+      throw error;
+    }
+
+    resultado.textContent =
+      '¡Vídeo subido y proyecto guardado! Clips solicitados: ' + clipsElegidos;
+
+  } catch(error) {
+    resultado.textContent = 'Error: ' + error.message;
+  } finally {
+    boton.disabled = false;
   }
-
-  resultado.textContent = 'Vídeo subido. Guardando proyecto...';
-
-  const { error } = await supabaseClient
-    .from('proyecto')
-    
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ClipAI</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#090a12;color:#fff;font-family:Arial,sans-serif}
-header{padding:24px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:29px;font-weight:900;color:#a18aff}
-.logo span{color:white}
-main{max-width:650px;margin:auto;padding:20px}
-.tag{color:#b9aaff;background:#211c38;padding:9px 13px;border-radius:30px;font-size:12px;display:inline-block}
-h1{font-size:39px;line-height:1.15;margin-top:35px}
-h1 span{color:#a18aff}
-p{color:#a6a7b5;line-height:1.6}
-.panel{background:#151725;padding:22px;border:1px solid #292c40;border-radius:20px;margin-top:28px}
-.upload{border:2px dashed #71649f;border-radius:15px;padding:30px 12px;text-align:center;margin-top:18px}
-.upload div{font-size:40px}
-input[type=file]{width:100%;margin-top:15px}
-button{width:100%;padding:17px;border:0;border-radius:12px;background:#9275ff;color:white;font-size:16px;font-weight:bold;margin-top:20px}
-select{width:100%;padding:14px;background:#25283a;color:white;border:1px solid #444;border-radius:10px;margin-top:10px}
-label{display:block;margin:15px 0}
-footer{text-align:center;padding:35px;color:#777}
-</style>
-</head>
-<body>
-<header>
-<div class="logo">Clip<span>AI</span></div>
-<span class="tag">AI STUDIO</span>
-</header>
-<main>
-<span class="tag">✦ Tu editor inteligente</span>
-<h1>De vídeos largos a <span>clips increíbles.</span></h1>
-<p>Deja que la inteligencia artificial encuentre los mejores momentos de tus vídeos y los prepare para tus redes.</p>
-
-<div class="panel">
-<h2>Crear nuevo proyecto</h2>
-<p>Selecciona un vídeo para comenzar.</p>
-<div class="upload">
-<div>🎬</div>
-<h3>Sube tu vídeo</h3>
-<p>Elige un archivo de tu iPhone.</p>
-<input id="video" type="file" accept="video/*">
-</div>
-<h3>Publicar en</h3>
-<label><input type="checkbox" checked> TikTok</label>
-<label><input type="checkbox" checked> Instagram Reels</label>
-<label><input type="checkbox" checked> YouTube Shorts</label>
-<h3>Número de clips</h3>
-<select id="clips">
-<option value="3">3 clips</option>
-<option value="5">5 clips</option>
-<option value="10">10 clips</option>
-</select>
-<button onclick="crear()">Preparar proyecto ✨</button>
-<p id="resultado"></p>
-</div>
-</main>
-<footer>ClipAI © 2027 · Inteligencia artificial para creadores</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://itturpjhwmenkzikcqnz.supabase.co";
-const SUPABASE_KEY = "itturpjhwmenkzikcqnz";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-async function crear(){
-  const archivo = document.getElementById('video').files[0];
-  const resultado = document.getElementById('resultado');
-
-  if(!archivo){
-    resultado.textContent = 'Primero selecciona un vídeo.';
-    return;
-  }
-
-  if(archivo.size > 50 * 1024 * 1024){
-    resultado.textContent = 'El vídeo supera el límite de 50 MB.';
-    return;
-  }
-
-  const clipsElegidos = document.getElementById('clips').value;
-resultado.textContent = 'Clips seleccionados: ' + clipsElegidos;
-
-  const ruta = crypto.randomUUID() + '-' + archivo.name;
-
-  const { data: subida, error: errorSubida } = await supabaseClient
-    .storage.from('videos')
-    .upload(ruta, archivo);
-
-  if(errorSubida){
-    resultado.textContent = 'Error al subir: ' + errorSubida.message;
-    return;
-  }
-
-  resultado.textContent = 'Vídeo subido. Guardando proyecto...';
-
-  const { error } = await supabaseClient
-    .from('proyecto')
-.insert([{
-  video_name: archivo.name,
-  video_url: subida.path,
-  status: 'pending',
-  clips_count: Number(document.getElementById('clips').value)
-}]);
-
-  if(error){
-    resultado.textContent = 'Error al guardar: ' + error.message;
-    return;
-  }
-
-  resultado.textContent = '¡Vídeo subido y proyecto guardado en ClipAI!';
 }
 </script>
+
 </body>
 </html>
-
