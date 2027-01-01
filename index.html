@@ -189,8 +189,8 @@ async function crear(){
     return;
   }
 
-  resultado.textContent = 'Subiendo vídeo...';
-  resultado.textContent = 'Clips seleccionados: ' + document.getElementById('clips').value;
+  const clipsElegidos = document.getElementById('clips').value;
+resultado.textContent = 'Clips seleccionados: ' + clipsElegidos;
 
   const ruta = crypto.randomUUID() + '-' + archivo.name;
 
