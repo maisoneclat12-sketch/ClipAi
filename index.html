@@ -190,6 +190,7 @@ async function crear(){
   }
 
   resultado.textContent = 'Subiendo vídeo...';
+  resultado.textContent = 'Clips seleccionados: ' + document.getElementById('clips').value;
 
   const ruta = crypto.randomUUID() + '-' + archivo.name;
 
@@ -212,18 +213,6 @@ async function crear(){
   status: 'pending',
   clips_count: Number(document.getElementById('clips').value)
 }]);
-
-  if(error){
-    resultado.textContent = 'Error al guardar: ' + error.message;
-    return;
-  }
-
-  resultado.textContent = '¡Vídeo subido y proyecto guardado en ClipAI!';
-}
-</script>
-</body>
-</html>
-
 
   if(error){
     resultado.textContent = 'Error al guardar: ' + error.message;
