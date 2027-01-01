@@ -60,7 +60,17 @@ footer{text-align:center;padding:35px;color:#777}
 </div>
 </main>
 <footer>ClipAI © 2027 · Inteligencia artificial para creadores</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+const SUPABASE_URL = "https://itturpjhwmenkzikcqnz.supabase.co";
+const SUPABASE_KEY = "itturpjhwmenkzikcqnz";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 async function crear(){
   const archivo = document.getElementById('video').files[0];
   const resultado = document.getElementById('resultado');
@@ -80,12 +90,11 @@ async function crear(){
   const ruta = crypto.randomUUID() + '-' + archivo.name;
 
   const { data: subida, error: errorSubida } = await supabaseClient
-    .storage
-    .from('videos')
+    .storage.from('videos')
     .upload(ruta, archivo);
 
   if(errorSubida){
-    resultado.textContent = 'Error al subir el vídeo: ' + errorSubida.message;
+    resultado.textContent = 'Error al subir: ' + errorSubida.message;
     return;
   }
 
@@ -100,22 +109,12 @@ async function crear(){
     }]);
 
   if(error){
-    resultado.textContent = 'Vídeo subido, pero error al guardar: ' + error.message;
+    resultado.textContent = 'Error al guardar: ' + error.message;
     return;
   }
 
   resultado.textContent = '¡Vídeo subido y proyecto guardado en ClipAI!';
 }
-</script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const SUPABASE_URL = "https://itturpjhwmenkzikcqnz.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_cdaZEmAJ5fS2G2naGbyclA_TzSJeSOG";
-
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
 </script>
 </body>
 </html>
