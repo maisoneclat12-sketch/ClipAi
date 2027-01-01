@@ -61,17 +61,36 @@ footer{text-align:center;padding:35px;color:#777}
 </main>
 <footer>ClipAI © 2027 · Inteligencia artificial para creadores</footer>
 <script>
-function crear(){
-const archivo=document.getElementById('video').files[0];
-const resultado=document.getElementById('resultado');
-if(!archivo){resultado.textContent='Primero selecciona un vídeo.';return;}
-resultado.textContent='Vídeo seleccionado: '+archivo.name+'. La conexión con el motor de IA llegará en la siguiente fase.';
+async function crear(){
+  const archivo = document.getElementById('video').files[0];
+  const resultado = document.getElementById('resultado');
+
+  if(!archivo){
+    resultado.textContent = 'Primero selecciona un vídeo.';
+    return;
+  }
+
+  resultado.textContent = 'Guardando proyecto...';
+
+  const { data, error } = await supabaseClient
+    .from('proyecto')
+    .insert([{
+      video_name: archivo.name,
+      status: 'pending'
+    }]);
+
+  if(error){
+    resultado.textContent = 'Error al guardar: ' + error.message;
+    return;
+  }
+
+  resultado.textContent = '¡Proyecto guardado correctamente en ClipAI!';
 }
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  const SUPABASE_URL = itturpjhwmenkzikcqnz;
-  const SUPABASE_KEY = sb_publishable_cdaZEmAJ5fS2G2naGbyclA_TzSJeSOG;
+  const SUPABASE_URL = "itturpjhwmenkzikcqnz";
+  const SUPABASE_KEY = "sb_publishable_cdaZEmAJ5fS2G2naGbyclA_TzSJeSOG";
 
   const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
