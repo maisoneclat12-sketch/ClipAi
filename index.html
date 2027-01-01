@@ -68,6 +68,16 @@ if(!archivo){resultado.textContent='Primero selecciona un vídeo.';return;}
 resultado.textContent='Vídeo seleccionado: '+archivo.name+'. La conexión con el motor de IA llegará en la siguiente fase.';
 }
 </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = itturpjhwmenkzikcqnz;
+  const SUPABASE_KEY = sb_publishable_cdaZEmAJ5fS2G2naGbyclA_TzSJeSOG;
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+</script>
 </body>
 </html>
 
